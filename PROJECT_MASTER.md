@@ -1,5 +1,5 @@
 # iHidro HA — PROJECT MASTER
-Data checkpoint: 2026-12-12. Versiune manifest: 0.1.0 (development, NU instalabilă pentru producție).
+Data checkpoint: 2026-12-12. Versiune manifest: 0.1.1 (diagnostic experimental, NU pentru producție).
 Repository privat: https://github.com/mirel2505/ihidro-ha ; ramura main.
 Ultimul commit de cod înainte de backup: 436ca3e2d5366f786c1025b878ba3bac60551c3c.
 
@@ -37,3 +37,9 @@ Istoric raportat: mobile_api 7, mobile_session 9, inspect_har 5, mobile_billing 
 
 ## Următorul pas prioritar
 Construiește o versiune diagnostic read-only cu config flow HA pentru test inițiat de utilizator de pe telefon. Înainte de conectare, verifică codul, schema login și gestionarea provocărilor; nu ocoli 2FA/CAPTCHA, nu imita aplicația pentru a eluda restricții. Autentificarea reală și protocolul acceptat de furnizor rămân porți de validare. Introducerea parolei și codului doar local în HA, niciodată în chat/GitHub/log. Rezultate diagnostice sanitizate, fără corpuri brute, credențiale, identificatori sau token. Dacă login refuzat, raportează cauza confirmabilă și opțiunile autorizate, nu inventa succes. Nu publica stabil înainte de citire reală, teste HA și audit securitate. Vezi ROADMAP.md.
+
+## Checkpoint 0.1.1 — diagnostic autentificare (2026-12-12)
+- Config flow HA experimental, manual, cu e-mail, parolă mascată, UAN și confirmare explicită. Testul se încheie prin mesaj de status (abort intenționat); nu creează config entry, nu activează senzori, nu salvează credențiale/token în integrare, nu pornește polling. Vechile module și surse rămân în Git; runtime-ul anterior este suspendat, nu se activează intrări existente. Nu instala peste o integrare activă fără backup.
+- Folosește candidatul mobile_auth.py nemodificat (blob 828d0bba04694f14b784c128cba255ebae293b22). TLS verificat, fără redirecționări. Bootstrap și login diferențiate prin etichete fixe. LOGIN_OK înseamnă doar că a fost primit un contract potrivit și câmpuri de sesiune, nu acces confirmat la facturi/consum. LOGIN_UNVERIFIED nu dovedește parolă greșită; OTP/CAPTCHA nu sunt implementate și nu trebuie dezactivate. Nu se trimit indexuri sau plăți.
+- 10/10 teste noi efectiv executate local (Python 3.13, HA/voluptuous simulate, rețea neutilizată), compileall OK. Primul run 9 PASS/1 ERROR din cauza încărcării greșite a modulului de test; corectat și rerulat 10/10. Suita anterioară de 49 nu a fost rerulată integral aici. Runtime HA absent local; fără test live. Nu este release stabil.
+- Următoarea acțiune: utilizatorul instalează pachetul diagnostic local, rulează testul o singură dată și comunică doar codul de rezultat, fără credențiale. Vezi docs/DIAGNOSTIC-INSTALL.md. Nu se continuă cu citiri reale înainte de validare și autorizare.

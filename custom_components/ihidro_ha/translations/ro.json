@@ -2,65 +2,26 @@
   "config": {
     "step": {
       "user": {
-        "title": "Configurare Hidroelectrica",
-        "description": "Introduceți datele de autentificare ale contului Hidroelectrica",
+        "title": "iHidro HA — diagnostic autentificare",
+        "description": "O singură încercare experimentală de autentificare cu propriul cont. Fără transmitere index, fără integrare salvată și fără actualizări automate. Dacă este necesară verificare suplimentară, testul se oprește.",
         "data": {
-          "username": "Utilizator sau Email",
-          "password": "Parolă"
+          "username": "E-mail iHidro",
+          "password": "Parolă",
+          "account": "Cod cont contract (UAN)",
+          "confirm": "Autorizez o singură încercare de autentificare cu propriul cont"
         }
       }
     },
     "error": {
-      "missing_username": "Numele de utilizator este obligatoriu",
-      "missing_password": "Parola este obligatorie",
-      "invalid_auth": "Credențiale invalide. Verificați utilizatorul și parola.",
-      "cannot_connect": "Conexiunea la serviciile Hidroelectrica a eșuat",
-      "unknown": "A apărut o eroare neașteptată"
+      "confirmation_required": "Confirmă mai întâi testul.",
+      "missing_fields": "Toate cele trei câmpuri sunt obligatorii."
     },
     "abort": {
-      "already_configured": "Hidroelectrica este deja configurată",
-      "already_in_progress": "Configurarea este deja în curs"
-    }
-  },
-  "entity": {
-    "number": {
-      "meter_index_consumed_input": {
-        "name": "1.8.0"
-      },
-      "meter_index_produced_input": {
-        "name": "2.8.0"
-      }
-    },
-    "button": {
-      "submit_meter_reading": {
-        "name": "Trimite citire contor"
-      }
-    },
-    "sensor": {
-      "balance": {"name": "Sold curent"},
-    "unpaid_invoice": {
-        "name": "Factură neachitată"
-    },
-      "meter_consumed": {
-        "name": "1.8.0"
-      },
-      "meter_produced": {
-        "name": "2.8.0"
-      },
-      "last_reading_date": {"name": "Data ultimei citiri"},
-      "meter_serial": {"name": "Serie contor"},
-      "pod": {"name": "POD"},
-      "last_month_kwh": {"name": "Consum luna anterioară"},
-    "consumption_history_year": {
-        "name": "Consum electricitate {year}"
-    },
-      "last_month_cost": {"name": "Cost luna anterioară"},
-      "monthly_avg_cost": {"name": "Cost mediu lunar"},
-      "monthly_max_cost": {"name": "Vârf consum anual"},
-    "invoice_history": {
-        "name": "Istoric facturi {year}"
-    },
-      "invoice_history_produced": {"name": "Istoricul energiei produse {year}"}
+      "diagnostic_success": "LOGIN_OK — contractul și câmpurile sesiunii au fost primite. Nu s-au testat citirile de date și nu s-a salvat integrarea.",
+      "diagnostic_unverified": "LOGIN_UNVERIFIED — autentificarea nu a putut fi confirmată. Posibil refuz al furnizorului, eroare de conexiune, contract diferit sau verificare suplimentară. Nu dezactiva 2FA.",
+      "diagnostic_timeout": "LOGIN_TIMEOUT — testul a depășit limita de timp.",
+      "diagnostic_error": "LOGIN_ERROR — eroare neașteptată de diagnostic. Mesajul nu include credențiale.",
+      "diagnostic_bootstrap": "BOOTSTRAP_FAILED — inițializarea sesiunii nu a putut fi confirmată. Nu s-a transmis parola în etapa de autentificare."
     }
   }
 }

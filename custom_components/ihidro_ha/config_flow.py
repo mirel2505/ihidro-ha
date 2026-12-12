@@ -1,114 +1,59 @@
-"""Config flow for Hidroelectrica integration."""
+"""Explicit, one-shot diagnostic config flow. Never creates a config entry."""
+import asyncio
 
-import logging
-from collections.abc import Mapping
-from typing import Any
-
-import aiohttp
 import voluptuous as vol
-
 from homeassistant import config_entries
-from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 
-from .auth import HidroelectricaAuth
-from .const import CONF_PASSWORD, CONF_USERNAME, DOMAIN
+from .mobile_auth import MobileAuthClient, MobileAuthError, MobileCredentials
 
-_LOGGER = logging.getLogger(__name__)
+DOMAIN = "ihidro_ha"
 
-STEP_USER_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_USERNAME): str,
-        vol.Required(CONF_PASSWORD): str,
-    }
-)
+SCHEMA = vol.Schema({
+    vol.Required("username"): TextSelector(TextSelectorConfig()),
+    vol.Required("password"): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+    vol.Required("account"): TextSelector(TextSelectorConfig()),
+    vol.Required("confirm", default=False): bool,
+})
 
 
-class HidroelectricaConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Hidroelectrica."""
+class DiagnosticAuthClient(MobileAuthClient):
+    """Record only a fixed phase label, never response data or credentials."""
+    phase = "bootstrap"
 
+    async def _post(self, session, path, payload, authorization=None):
+        if path == "/API/UserLogin/ValidateUserLogin":
+            self.phase = "login"
+        return await super()._post(session, path, payload, authorization)
+
+
+class IHidroDiagnosticFlow(config_entries.ConfigFlow, domain=DOMAIN):
+    """Test a login on request only, and discard the result except for status."""
     VERSION = 1
 
-    async def async_step_user(
-        self, user_input: dict | None = None
-    ) -> ConfigFlowResult:
-        """Handle the initial step."""
-        errors: dict[str, str] = {}
-
+    async def async_step_user(self, user_input=None):
+        errors = {}
         if user_input is not None:
-            username = user_input[CONF_USERNAME].strip()
-            password = user_input[CONF_PASSWORD]
-
-            if not username:
-                errors["base"] = "missing_username"
-            elif not password:
-                errors["base"] = "missing_password"
+            if user_input.get("confirm") is not True:
+                errors["base"] = "confirmation_required"
+            elif not all(isinstance(user_input.get(k), str) and user_input[k].strip()
+                         for k in ("username", "password", "account")):
+                errors["base"] = "missing_fields"
             else:
-                await self.async_set_unique_id(username)
-                self._abort_if_unique_id_configured()
-
-                valid, error_key = await self._validate_credentials(username, password)
-                if valid:
-                    return self.async_create_entry(
-                        title=username,
-                        data={
-                            CONF_USERNAME: username,
-                            CONF_PASSWORD: password,
-                        },
-                    )
-                errors["base"] = error_key
-
-        return self.async_show_form(
-            step_id="user",
-            data_schema=STEP_USER_SCHEMA,
-            errors=errors,
-        )
-
-    async def async_step_reauth(
-        self, entry_data: Mapping[str, Any]
-    ) -> ConfigFlowResult:
-        """Handle reauth triggered by ConfigEntryAuthFailed."""
-        return await self.async_step_reauth_confirm()
-
-    async def async_step_reauth_confirm(
-        self, user_input: dict | None = None
-    ) -> ConfigFlowResult:
-        """Handle re-authentication with a new password."""
-        errors: dict[str, str] = {}
-        reauth_entry = self._get_reauth_entry()
-
-        if user_input is not None:
-            valid, error_key = await self._validate_credentials(
-                reauth_entry.data[CONF_USERNAME], user_input[CONF_PASSWORD]
-            )
-            if valid:
-                return self.async_update_reload_and_abort(
-                    reauth_entry,
-                    data_updates={CONF_PASSWORD: user_input[CONF_PASSWORD]},
-                )
-            errors["base"] = error_key
-
-        return self.async_show_form(
-            step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
-            description_placeholders={"username": reauth_entry.data[CONF_USERNAME]},
-            errors=errors,
-        )
-
-    async def _validate_credentials(
-        self, username: str, password: str
-    ) -> tuple[bool, str]:
-        """Validate credentials by attempting a real login."""
-        try:
-            async with aiohttp.ClientSession(
-                cookie_jar=aiohttp.CookieJar()
-            ) as session:
-                auth = HidroelectricaAuth(session, username, password)
-                ok = await auth.async_login()
-            if ok:
-                return True, ""
-            return False, "invalid_auth"
-        except aiohttp.ClientError:
-            return False, "cannot_connect"
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.error("Unexpected error validating credentials: %s", err)
-            return False, "unknown"
+                client = DiagnosticAuthClient()
+                try:
+                    async with asyncio.timeout(65):
+                        result = await client.login(
+                            user_input["username"], user_input["password"], user_input["account"])
+                    if (isinstance(result, MobileCredentials) and result.session_token.strip()
+                            and result.user_id.strip() and result.account == user_input["account"].strip()):
+                        return self.async_abort(reason="diagnostic_success")
+                    return self.async_abort(reason="diagnostic_unverified")
+                except TimeoutError:
+                    return self.async_abort(reason="diagnostic_timeout")
+                except MobileAuthError:
+                    reason = "diagnostic_bootstrap" if client.phase == "bootstrap" else "diagnostic_unverified"
+                    return self.async_abort(reason=reason)
+                except Exception:
+                    return self.async_abort(reason="diagnostic_error")
+        return self.async_show_form(step_id="user", data_schema=SCHEMA, errors=errors)

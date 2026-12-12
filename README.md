@@ -2,9 +2,9 @@
 
 Integrare neoficială, gratuită, pentru Home Assistant și portalul iHidro.
 
-**0.1.0 — bază de dezvoltare, NU este o versiune instalabilă pentru utilizare reală.**
+**0.1.1 — diagnostic experimental de autentificare; NU integrare de producție.**
 
-Domeniu: `ihidro_ha`. Versiunea inițială importă componentele de citire și parsare. Autentificarea reală și transmiterea indexului sunt dezactivate până la validarea fluxului autorizat, inclusiv CAPTCHA/2FA dacă sunt solicitate. Nu introduce credențiale în GitHub sau în loguri.
+Domeniu: `ihidro_ha`. Versiunea inițială importă componentele de citire și parsare. Testul de autentificare manual este disponibil experimental; transmiterea indexului și runtime-ul senzorilor sunt dezactivate. Nu introduce credențiale în GitHub sau în loguri.
 
 ## Obiective
 
@@ -22,3 +22,5 @@ Nu este afiliată Hidroelectrica S.A. Nu există validare live sau release publi
 ## Continuitate proiect
 
 Punct de intrare: [PROJECT_MASTER.md](PROJECT_MASTER.md). Pentru migrare în alt chat: [CONVERSATION-HANDOFF.md](docs/CONVERSATION-HANDOFF.md), [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md).
+
+[Test diagnostic 0.1.1](docs/DIAGNOSTIC-INSTALL.md). Rezultatele live și HA runtime nu sunt încă validate.

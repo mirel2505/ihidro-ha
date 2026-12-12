@@ -4,7 +4,8 @@
 - [x] Audit static APK, inventar rute și dovezi DEX.
 - [x] Adaptor, sesiune abstractă și parsere experimentale (offline).
 - [x] Candidat Python pentru login (offline, fără HA/live).
-- [ ] **Prioritate:** diagnostic config flow HA utilizabil de pe telefon; validare securitate, reexecutare teste, eșecuri sanitizate, inițiere explicită.
+- [x] Config flow diagnostic implementat și 10 teste simulate trecute.
+- [ ] **Prioritate:** instalare diagnostic 0.1.1 în HA și test live inițiat de utilizator; validare compatibilitate runtime și securitate.
 - [ ] Validare login real și 2FA/OTP autorizat, sesiune/cookie/expirare, reautentificare, contracte multiple și protocol de citire.
 - [ ] Validare scheme facturi, consum, producție, tarif, indexuri și ferestre, PDF; separarea contractelor și tratarea erorilor, limitare polling.
 - [ ] Integrare senzori HA, unități/date/stări, statistici și Energy Dashboard fără dublă contabilizare.
