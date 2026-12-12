@@ -5,3 +5,5 @@
 4. Folosește HTTPS cu verificare TLS, tratează 2FA și CAPTCHA legitim, fără eludare. Nu efectua scrieri către iHidro, plăți, trimitere index sau acces live fără autorizare și validări. În prima etapă doar citire.
 5. Nu declara implementare testată dacă ai doar cod sau teste fictive. Diferențiază static, offline, HA runtime, live. Nu promite muncă în fundal. Nu cere aprobări repetitive pentru pași tehnici obișnuiți; cere intervenția utilizatorului numai pentru acces/decizii esențiale.
 6. După fiecare etapă verifică testele efectiv rulate și commitul, actualizează PROJECT_MASTER.md, ROADMAP.md, CHANGELOG.md și documentația tehnică/handoff. Nu elimina cerințele aprobate.
+
+7. Cerință explicită 12 decembrie: interfața și textele integrării exclusiv în limba română, fallback englezesc tot în română. Autentificare cu nume de utilizator și parolă, fără UAN manual; detectare automată contracte. Păstrează cerințele la versiunile următoare.

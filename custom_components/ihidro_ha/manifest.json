@@ -1,12 +1,14 @@
 {
   "domain": "ihidro_ha",
   "name": "iHidro HA (Diagnostic)",
-  "codeowners": ["@mirel2505"],
+  "codeowners": [
+    "@mirel2505"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/mirel2505/ihidro-ha",
   "issue_tracker": "https://github.com/mirel2505/ihidro-ha/issues",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "requirements": [],
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

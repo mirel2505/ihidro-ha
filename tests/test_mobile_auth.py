@@ -10,51 +10,58 @@ sys.modules[spec.name] = auth
 spec.loader.exec_module(auth)
 
 
+def row(account="42", token="SECRET"):
+    return {"UtilityAccountNumber": account, "UserID": 7, "SessionToken": token}
+
+
 class AuthTests(unittest.IsolatedAsyncioTestCase):
-    async def test_login(self):
+    async def test_login_without_uan(self):
         client = auth.MobileAuthClient()
-        client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Table": [{"UtilityAccountNumber": "42", "UserID": 7, "SessionToken": "session"}]}])
-        result = await client._login(None, "user", "password", "42")
-        self.assertEqual(result.session_token, "session")
-        self.assertEqual(result.user_id, "7")
-        self.assertNotIn("session", repr(result))
+        client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Table": [row(), row("43"), row()]}])
+        result = await client._login(None, "user", "password")
+        self.assertEqual(result.contract_count, 2)
+        self.assertNotIn("SECRET", repr(result))
+        self.assertNotIn("UtilityAccountNumber", client._post.await_args.args[2])
+        self.assertEqual(client._post.await_args.args[2]["UserId"], "user")
         self.assertEqual(client._post.await_args.args[-1], "Basic azp0")
 
     async def test_missing_bootstrap(self):
         client = auth.MobileAuthClient()
         client._post = AsyncMock(return_value={})
-        with self.assertRaises(auth.MobileAuthError):
-            await client._login(None, "user", "pass", "42")
+        with self.assertRaisesRegex(auth.MobileAuthError, "bootstrap"):
+            await client._login(None, "user", "pass")
         self.assertEqual(client._post.await_count, 1)
 
-    async def test_challenge_no_token(self):
-        client = auth.MobileAuthClient()
-        client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Table": [{"UtilityAccountNumber": "42", "UserID": 7}]}])
-        with self.assertRaises(auth.MobileAuthError):
-            await client._login(None, "user", "pass", "42")
+    async def test_response_failures(self):
+        for data, code in (({}, "fara_tabel"), ({"Table": []}, "fara_contract"), ({"Table": [row(token=None)]}, "fara_sesiune"), ({"Table": [row(), row("43", "")]}, "fara_sesiune")):
+            with self.subTest(code=code):
+                client = auth.MobileAuthClient()
+                client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, data])
+                with self.assertRaisesRegex(auth.MobileAuthError, code):
+                    await client._login(None, "user", "pass")
+                self.assertEqual(client.phase, "autentificare")
 
-    async def test_wrong_contract(self):
-        client = auth.MobileAuthClient()
-        client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Table": []}])
-        with self.assertRaises(auth.MobileAuthError):
-            await client._login(None, "user", "pass", "42")
-
-    async def test_https_no_redirect(self):
-        session = MagicMock()
-        response = AsyncMock()
-        response.status = 302
-        session.post.return_value.__aenter__.return_value = response
-        with self.assertRaises(auth.MobileAuthError):
-            await auth.MobileAuthClient()._post(session, "/API/UserLogin/GetId", {})
-        self.assertTrue(session.post.call_args.kwargs["ssl"])
-        self.assertFalse(session.post.call_args.kwargs["allow_redirects"])
-        response.json.assert_not_awaited()
+    async def test_http_and_no_redirect(self):
+        for status, code in ((302, "redirect"), (401, "http_401"), (403, "http_403"), (429, "http_429"), (500, "http_altele")):
+            with self.subTest(status=status):
+                session = MagicMock()
+                response = AsyncMock()
+                response.status = status
+                session.post.return_value.__aenter__.return_value = response
+                with self.assertRaisesRegex(auth.MobileAuthError, code):
+                    await auth.MobileAuthClient()._post(session, "/API/UserLogin/GetId", {})
+                self.assertTrue(session.post.call_args.kwargs["ssl"])
+                self.assertFalse(session.post.call_args.kwargs["allow_redirects"])
+                response.json.assert_not_awaited()
 
     async def test_envelope(self):
         self.assertEqual(auth._data({"result": {"Data": {"key": "k"}}}), {"key": "k"})
-        with self.assertRaises(auth.MobileAuthError):
+        with self.assertRaisesRegex(auth.MobileAuthError, "format"):
             auth._data({"result": {"Message": "private"}})
 
     async def test_missing_credentials(self):
         with self.assertRaises(ValueError):
-            await auth.MobileAuthClient().login("", "p", "42")
+            await auth.MobileAuthClient().login("", "p")
+
+    async def test_invalid_error_redacted(self):
+        self.assertEqual(str(auth.MobileAuthError("PRIVATE")), "format")

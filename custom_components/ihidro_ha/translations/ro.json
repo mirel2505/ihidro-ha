@@ -2,26 +2,47 @@
   "config": {
     "step": {
       "user": {
-        "title": "iHidro HA — diagnostic autentificare",
-        "description": "O singură încercare experimentală de autentificare cu propriul cont. Fără transmitere index, fără integrare salvată și fără actualizări automate. Dacă este necesară verificare suplimentară, testul se oprește.",
+        "title": "iHidro HA — Diagnostic autentificare",
+        "description": "Introdu numele de utilizator și parola din iHidro. Contractele sunt detectate automat dacă serverul le returnează. Testul nu salvează integrarea și nu transmite indexuri.",
         "data": {
-          "username": "E-mail iHidro",
+          "username": "Nume de utilizator",
           "password": "Parolă",
-          "account": "Cod cont contract (UAN)",
           "confirm": "Autorizez o singură încercare de autentificare cu propriul cont"
         }
       }
     },
     "error": {
-      "confirmation_required": "Confirmă mai întâi testul.",
-      "missing_fields": "Toate cele trei câmpuri sunt obligatorii."
+      "confirmation_required": "Confirmă încercarea de autentificare.",
+      "missing_fields": "Completează numele de utilizator și parola."
     },
     "abort": {
-      "diagnostic_success": "LOGIN_OK — contractul și câmpurile sesiunii au fost primite. Nu s-au testat citirile de date și nu s-a salvat integrarea.",
-      "diagnostic_unverified": "LOGIN_UNVERIFIED — autentificarea nu a putut fi confirmată. Posibil refuz al furnizorului, eroare de conexiune, contract diferit sau verificare suplimentară. Nu dezactiva 2FA.",
-      "diagnostic_timeout": "LOGIN_TIMEOUT — testul a depășit limita de timp.",
-      "diagnostic_error": "LOGIN_ERROR — eroare neașteptată de diagnostic. Mesajul nu include credențiale.",
-      "diagnostic_bootstrap": "BOOTSTRAP_FAILED — inițializarea sesiunii nu a putut fi confirmată. Nu s-a transmis parola în etapa de autentificare."
+      "diagnostic_success": "Contracte detectate: {count}. Au fost primite câmpurile de sesiune; accesul la facturi și consum nu a fost verificat. Nu s-au salvat credențiale.",
+      "diagnostic_timeout": "Testul a depășit limita de timp.",
+      "diagnostic_error": "Eroare neașteptată la diagnostic. Nu au fost afișate datele contului.",
+      "initializare_http_401": "Inițializare — Serverul a răspuns HTTP 401 (neautorizat). Nu dovedește singur că parola este greșită. [initializare_http_401]",
+      "initializare_http_403": "Inițializare — Serverul a răspuns HTTP 403 (acces refuzat). [initializare_http_403]",
+      "initializare_http_429": "Inițializare — Serverul limitează cererile (HTTP 429). Nu repeta imediat încercarea. [initializare_http_429]",
+      "initializare_http_altele": "Inițializare — Serverul a răspuns cu un alt cod HTTP decât 200. [initializare_http_altele]",
+      "initializare_redirect": "Inițializare — Serverul a solicitat o redirecționare. Cererea a fost oprită. [initializare_redirect]",
+      "initializare_conexiune": "Inițializare — Conexiunea HTTPS nu a putut fi finalizată. [initializare_conexiune]",
+      "initializare_timp": "Inițializare — Timpul de răspuns a expirat. [initializare_timp]",
+      "initializare_format": "Inițializare — Răspunsul nu corespunde structurii JSON așteptate. [initializare_format]",
+      "initializare_bootstrap": "Inițializare — Lipsesc câmpurile necesare inițializării sesiunii. [initializare_bootstrap]",
+      "initializare_fara_tabel": "Inițializare — Răspunsul nu conține lista de contracte așteptată. Poate fi necesară verificare suplimentară. [initializare_fara_tabel]",
+      "initializare_fara_contract": "Inițializare — Nu au fost identificate contracte în răspunsul primit. [initializare_fara_contract]",
+      "initializare_fara_sesiune": "Inițializare — Au fost găsite contracte, dar lipsesc câmpuri de sesiune. Nu dezactiva autentificarea în doi pași. [initializare_fara_sesiune]",
+      "autentificare_http_401": "Autentificare — Serverul a răspuns HTTP 401 (neautorizat). Nu dovedește singur că parola este greșită. [autentificare_http_401]",
+      "autentificare_http_403": "Autentificare — Serverul a răspuns HTTP 403 (acces refuzat). [autentificare_http_403]",
+      "autentificare_http_429": "Autentificare — Serverul limitează cererile (HTTP 429). Nu repeta imediat încercarea. [autentificare_http_429]",
+      "autentificare_http_altele": "Autentificare — Serverul a răspuns cu un alt cod HTTP decât 200. [autentificare_http_altele]",
+      "autentificare_redirect": "Autentificare — Serverul a solicitat o redirecționare. Cererea a fost oprită. [autentificare_redirect]",
+      "autentificare_conexiune": "Autentificare — Conexiunea HTTPS nu a putut fi finalizată. [autentificare_conexiune]",
+      "autentificare_timp": "Autentificare — Timpul de răspuns a expirat. [autentificare_timp]",
+      "autentificare_format": "Autentificare — Răspunsul nu corespunde structurii JSON așteptate. [autentificare_format]",
+      "autentificare_bootstrap": "Autentificare — Lipsesc câmpurile necesare inițializării sesiunii. [autentificare_bootstrap]",
+      "autentificare_fara_tabel": "Autentificare — Răspunsul nu conține lista de contracte așteptată. Poate fi necesară verificare suplimentară. [autentificare_fara_tabel]",
+      "autentificare_fara_contract": "Autentificare — Nu au fost identificate contracte în răspunsul primit. [autentificare_fara_contract]",
+      "autentificare_fara_sesiune": "Autentificare — Au fost găsite contracte, dar lipsesc câmpuri de sesiune. Nu dezactiva autentificarea în doi pași. [autentificare_fara_sesiune]"
     }
   }
 }
