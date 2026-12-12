@@ -1,7 +1,7 @@
 """Diagnostic experimental; fără stocare, citire de date sau suport OTP real."""
 import base64
 import json
-from datetime import datetime
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -58,6 +58,28 @@ def _summary(data):
     return "; ".join(f"{key}: {_shape(data, key)}" for key in ("Table", "Table1", "Table2", "Status", "Message", "IsTwoFactor"))
 
 
+def _login_payload(username, password):
+    # The APK reads the last translation-sync timestamp, defaulting to empty.
+    # This client has no translation cache, push token or trusted device identity.
+    return {
+        "UserId": username.strip(), "password": password,
+        "LanguageCode": "RO", "UpdatedDate": "", "LUpdHideShow": "",
+        "TimeOffSet": str(-time.timezone // 60), "Browser": "NA",
+    }
+
+
+def _status_hint(data):
+    # Only small fixed status codes; never return message contents or other values.
+    value = data.get("Status")
+    if type(value) is int and value in (-1, 0, 1, 2, 3, 4, 5):
+        return str(value)
+    if isinstance(value, str) and value in ("-1", "0", "1", "2", "3", "4", "5"):
+        return value
+    if type(value) is bool:
+        return "adevărat" if value else "fals"
+    return "alt cod" if "Status" in data else "absent"
+
+
 def _rows(data):
     if "Table" not in data or data["Table"] is None:
         raise MobileAuthError("fara_tabel")
@@ -86,6 +108,7 @@ class MobileAuthClient:
     def __init__(self):
         self.phase = "initializare"
         self.response_summary = ""
+        self.envelope_summary = ""
 
     async def login(self, username, password):
         if not _nonempty(username) or not _nonempty(password):
@@ -95,7 +118,7 @@ class MobileAuthClient:
             return await self._login(session, username.strip(), password)
 
     async def _post(self, session, path, payload, authorization=None):
-        headers = {"Accept": "application/json", "SourceType": "0", "User-Agent": "iHidro HA/0.1.3"}
+        headers = {"Accept": "application/json", "SourceType": "0", "User-Agent": "iHidro HA/0.1.4"}
         if authorization is not None:
             headers["Authorization"] = authorization
         try:
@@ -109,6 +132,10 @@ class MobileAuthClient:
                     body = await response.json()
                 except (ValueError, aiohttp.ContentTypeError):
                     raise MobileAuthError("format") from None
+                if isinstance(body, Mapping) and isinstance(body.get("result"), Mapping):
+                    result = body["result"]
+                    self.envelope_summary = (f"Stare rezultat: {_status_hint(result)}; "
+                                             f"Message: {_shape(result, 'Message')}")
                 return _data(body)
         except TimeoutError:
             raise MobileAuthError("timp") from None
@@ -118,17 +145,19 @@ class MobileAuthClient:
     async def _login(self, session, username, password):
         self.phase = "initializare"
         self.response_summary = ""
+        self.envelope_summary = ""
         bootstrap = await self._post(session, "/API/UserLogin/GetId", {})
         key, token_id = bootstrap.get("key"), bootstrap.get("tokenId")
         if not _nonempty(key) or not _nonempty(token_id):
             raise MobileAuthError("bootstrap")
         encoded = base64.b64encode(f"{key}:{token_id}".encode()).decode("ascii")
         self.phase = "autentificare"
-        data = await self._post(session, "/API/UserLogin/ValidateUserLogin", {
-            "UserId": username, "password": password, "LanguageCode": "RO",
-            "UpdatedDate": datetime.now().strftime("%m/%d/%Y %H:%M:%S"),
-        }, "Basic " + encoded)
-        self.response_summary = _summary(data)
+        self.envelope_summary = ""
+        data = await self._post(session, "/API/UserLogin/ValidateUserLogin",
+                                _login_payload(username, password), "Basic " + encoded)
+        self.response_summary = _summary(data) + "; Stare date: " + _status_hint(data)
+        if self.envelope_summary:
+            self.response_summary += "; " + self.envelope_summary
         if _factor_enabled(data):
             raise MobileAuthError("verificare_2fa")
         rows = _rows(data)

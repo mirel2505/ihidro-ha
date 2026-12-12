@@ -92,4 +92,29 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Status": 12345, "Message": "PRIVATE", "Table1": [], "secret-key": "SECRET"}])
         with self.assertRaisesRegex(auth.MobileAuthError, "fara_tabel"):
             await client._login(None, "user", "pass")
-        self.assertEqual(client.response_summary, "Table: absent; Table1: lista; Table2: absent; Status: alt tip; Message: text; IsTwoFactor: absent")
+        self.assertEqual(client.response_summary, "Table: absent; Table1: lista; Table2: absent; Status: alt tip; Message: text; IsTwoFactor: absent; Stare date: alt cod")
+
+    def test_payload_username_and_metadata(self):
+        from unittest.mock import patch
+        with patch.object(auth.time, "timezone", -7200):
+            data = auth._login_payload("  normal.user  ", " p ")
+        self.assertEqual(data, {"UserId": "normal.user", "password": " p ",
+                               "LanguageCode": "RO", "UpdatedDate": "", "LUpdHideShow": "",
+                               "TimeOffSet": "120", "Browser": "NA"})
+
+    def test_status_hint_bounded(self):
+        for value in ("PRIVATE", 123456789, {"secret": "PRIVATE"}, "1234", None):
+            self.assertEqual(auth._status_hint({"Status": value}), "alt cod")
+        self.assertEqual(auth._status_hint({"Status": 0}), "0")
+        self.assertEqual(auth._status_hint({"Status": False}), "fals")
+        self.assertEqual(auth._status_hint({}), "absent")
+
+    async def test_result_summary_no_messages(self):
+        session = MagicMock()
+        response = AsyncMock()
+        response.status = 200
+        response.json.return_value = {"result": {"Status": 1, "Message": "PRIVATE", "Data": {}}}
+        session.post.return_value.__aenter__.return_value = response
+        client = auth.MobileAuthClient()
+        self.assertEqual(await client._post(session, "/API/UserLogin/GetId", {}), {})
+        self.assertEqual(client.envelope_summary, "Stare rezultat: 1; Message: text")
