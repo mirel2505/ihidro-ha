@@ -20,3 +20,13 @@ Limitări: codul upstream nu a fost validat prin execuție, iar autentificarea e
 - Added provider-independent session state machine, serializing login and OTP operations, explicit session invalidation, no access before authentication. Backend is an interface only; no live HTTP or actual credential storage. No HA wiring.
 - Nine offline unittest cases passed locally using the same module and test bodies (local import path adapted to repository layout). No server requests, no meter submissions.
 - Version manifest remains 0.1.0; development only. Next gate: validated authorized provider backend and sanitized response schemas. A provider-supported login/session protocol must be established before installing or claiming real connectivity. The new session module is not a replacement for the existing fail-closed auth.py yet.
+
+## Checkpoint — HTTP metadata validation, 2026-12-12
+
+APK SHA-256 independently rechecked. DEX annotation parser Lbn/o;.a maps Ldn/f; to GET (offset 0x1a0686), Ldn/o; to POST (0x1a06e8), Ldn/p; to PUT (0x1a070a). Transport interface Ljk/a; contains these annotation types. Five previously recorded call sites invoke r5.a.f, which delegates to r5.a.h. This confirms supported HTTP verbs, not the exact verb or complete authorized request for each operation.
+
+Added an offline HAR metadata minimizer, `scripts/inspect_har.py`, and five locally passing synthetic tests (`python -m unittest discover -s scripts -p 'test_inspect_har.py' -v`). Only predefined operation labels, allowlisted HTTP method, integer status and allowlisted response MIME type leave the script. It does not output bodies, headers, raw URLs, query strings or cookies. It makes no network requests.
+
+Use only a HAR produced legitimately from one's own account with normal authentication. Never upload the original HAR or commit it to GitHub. Run locally: `python scripts/inspect_har.py local.har > summary.json`. Share only the reviewed summary. A browser capture establishes portal behavior, not mobile API behavior; the summary alone does not establish authentication or payload schemas. Do not circumvent TLS pinning, CAPTCHA or 2FA. Prefer provider-supported API access where available.
+
+Remaining blocker: authorized request/response contract and authentication mechanism, not additional simulated session scaffolding. No live requests performed. No installable release; manifest stays 0.1.0.
