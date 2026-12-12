@@ -12,3 +12,6 @@
 - [ ] Autocitire cu valori explicite, verificare fereastră/registre, confirmare server; fără transmitere estimări sau automatizare implicită.
 - [ ] UI RO/EN, dashboard, istoric, alerte, estimări distincte de facturi oficiale, documentație și instalare/actualizări.
 - [ ] Teste HA runtime + live read-only, audit securitate, beta și stabil 1.0.0; publicare surse după validare.
+
+## Checkpoint instalare fără ZIP (2026-12-12)
+Utilizatorul solicită instalare directă în HA fără ZIP. Adăugat scripts/install_ha.sh pentru instalare din checkout GitHub privat; instrucțiuni în docs/DIAGNOSTIC-INSTALL.md. Nu modifică codul de autentificare, nu transmite date și nu suprascrie instalarea existentă. HA Control nu oferă acces autorizat la fișiere Python; Terminal & SSH instalat, fără HACS detectat. Nu s-a instalat încă pe HA și nu s-a validat loginul. Versiunea rămâne 0.1.1.

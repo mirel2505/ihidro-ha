@@ -24,3 +24,5 @@ Nu este afiliată Hidroelectrica S.A. Nu există validare live sau release publi
 Punct de intrare: [PROJECT_MASTER.md](PROJECT_MASTER.md). Pentru migrare în alt chat: [CONVERSATION-HANDOFF.md](docs/CONVERSATION-HANDOFF.md), [AGENTS.md](AGENTS.md), [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md).
 
 [Test diagnostic 0.1.1](docs/DIAGNOSTIC-INSTALL.md). Rezultatele live și HA runtime nu sunt încă validate.
+
+[Instalare directă GitHub, fără ZIP](docs/DIAGNOSTIC-INSTALL.md#instalare-directă-din-github-fără-zip).
