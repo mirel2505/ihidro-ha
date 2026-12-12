@@ -6,6 +6,18 @@ Integrare neoficială, gratuită, pentru Home Assistant și portalul iHidro.
 
 Domeniu: `ihidro_ha`. Versiunea inițială importă componentele de citire și parsare. Testul de autentificare manual este disponibil experimental; transmiterea indexului și runtime-ul senzorilor sunt dezactivate. Nu introduce credențiale în GitHub sau în loguri.
 
+## Instalare directă în Home Assistant
+
+[![Instalează iHidro HA din Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mirel2505&repository=ihidro-ha&category=integration)
+
+Home Assistant 2026.11 sau mai nou: apasă butonul, confirmă adăugarea repository-ului personalizat și selectează **Install**. Dacă Marketplace cere conectarea la GitHub, urmează autentificarea din Home Assistant. Nu este necesar HACS separat, Terminal sau descărcarea manuală a unui ZIP.
+
+După instalare, deschide configurarea diagnosticului:
+
+[![Configurează iHidro HA](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=ihidro_ha)
+
+**Atenție:** 0.1.1 este exclusiv diagnostic experimental, fără senzori sau transmitere index. Instalarea și autentificarea live nu au fost validate. Repository-ul nu este încă inclus în catalogul general Marketplace.
+
 ## Obiective
 
 - Sold, facturi, consum, indexuri și mai multe contracte.
@@ -17,7 +29,7 @@ Domeniu: `ihidro_ha`. Versiunea inițială importă componentele de citire și p
 
 Bază: [sarbuandreidaniel/hidroelectrica](https://github.com/sarbuandreidaniel/hidroelectrica/tree/52a8ea6b66f00d4ba7e614f1211a21a6e8961a62), versiunea 1.2.3. Copyright (c) 2026 Andrei Sarbu. Licența MIT originală integrală este în `LICENSE.upstream`; licența proiectului este în `LICENSE`.
 
-Nu este afiliată Hidroelectrica S.A. Nu există validare live sau release public în acest stadiu.
+Nu este afiliată Hidroelectrica S.A. Nu există validare live sau release stabil în acest stadiu.
 
 ## Continuitate proiect
 

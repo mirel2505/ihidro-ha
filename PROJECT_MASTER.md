@@ -1,10 +1,10 @@
 # iHidro HA — PROJECT MASTER
 Data checkpoint: 2026-12-12. Versiune manifest: 0.1.1 (diagnostic experimental, NU pentru producție).
-Repository privat: https://github.com/mirel2505/ihidro-ha ; ramura main.
+Repository public: https://github.com/mirel2505/ihidro-ha ; ramura main.
 Ultimul commit de cod înainte de backup: 436ca3e2d5366f786c1025b878ba3bac60551c3c.
 
 ## Origine, scop și decizii
-Mirel a dezinstalat integrarea Hidroelectrica existentă deoarece necesită licență. Construim o alternativă neoficială, independentă și gratuită, fără abonamente, chei de activare proprii ori servere intermediare. Nu se modifică/ocolește licența integrării proprietare. Domeniu HA: ihidro_ha, nume iHidro HA, versiune stabilă țintă 1.0.0. Repository privat în dezvoltare, publicarea surselor după validare; păstrăm MIT și copyright upstream. UI RO/EN, instalare și actualizare simplificate. Utilizatorul lucrează de pe telefon, nu are F12/DevTools desktop; testarea trebuie posibilă prin HA, fără a solicita parola în chat. Nu depinde de Termic Hub, HA Control sau alte proiecte personale.
+Mirel a dezinstalat integrarea Hidroelectrica existentă deoarece necesită licență. Construim o alternativă neoficială, independentă și gratuită, fără abonamente, chei de activare proprii ori servere intermediare. Nu se modifică/ocolește licența integrării proprietare. Domeniu HA: ihidro_ha, nume iHidro HA, versiune stabilă țintă 1.0.0. Repository public din 12 decembrie 2026, release stabil după validare; păstrăm MIT și copyright upstream. UI RO/EN, instalare și actualizare simplificate. Utilizatorul lucrează de pe telefon, nu are F12/DevTools desktop; testarea trebuie posibilă prin HA, fără a solicita parola în chat. Nu depinde de Termic Hub, HA Control sau alte proiecte personale.
 
 ## Funcționalități urmărite
 - Autentificare directă, reautentificare, CAPTCHA/OTP/2FA respectate; mai multe contracte și locuri de consum.
@@ -46,3 +46,6 @@ Construiește o versiune diagnostic read-only cu config flow HA pentru test ini�
 
 ## Checkpoint instalare fără ZIP (2026-12-12)
 Utilizatorul solicită instalare directă în HA fără ZIP. Adăugat scripts/install_ha.sh pentru instalare din checkout GitHub privat; instrucțiuni în docs/DIAGNOSTIC-INSTALL.md. Nu modifică codul de autentificare, nu transmite date și nu suprascrie instalarea existentă. HA Control nu oferă acces autorizat la fișiere Python; Terminal & SSH instalat, fără HACS detectat. Nu s-a instalat încă pe HA și nu s-a validat loginul. Versiunea rămâne 0.1.1.
+
+## Checkpoint Marketplace — 2026-12-12
+Repository public confirmat prin GitHub. Adăugat hacs.json la rădăcină (name, country RO, homeassistant 2026.11.0, zip_release false) și butonul My Home Assistant marketplace_repository în README. Instalare ca repository personalizat din Marketplace nativ, nu catalog general; conexiunea GitHub poate fi cerută de Marketplace. Config-flow link separat după instalare. Referințe: https://contributors.home-assistant.io/marketplace/guides/catalog/#the-link-to-your-repository și https://contributors.home-assistant.io/marketplace/reference/hacs-json/ . Codul integrării și versiunea 0.1.1 neschimbate; fără test HA runtime, fără release stabil. Următorul pas: utilizatorul instalează și rulează diagnosticul local.
