@@ -65,3 +65,31 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_error_redacted(self):
         self.assertEqual(str(auth.MobileAuthError("PRIVATE")), "format")
+
+    async def test_table_variants(self):
+        import json
+        for table in (row(), json.dumps(row()), json.dumps([row()]), [row()]):
+            client = auth.MobileAuthClient()
+            client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Table": table}])
+            self.assertEqual((await client._login(None, "user", "pass")).contract_count, 1)
+
+    async def test_invalid_table(self):
+        for table in ("PRIVATE", "null", "123", [1], True):
+            client = auth.MobileAuthClient()
+            client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Table": table}])
+            with self.assertRaisesRegex(auth.MobileAuthError, "tabel_invalid"):
+                await client._login(None, "user", "pass")
+
+    async def test_factor_stops_even_with_session(self):
+        for flag in (True, "true", 1, None, "unknown"):
+            client = auth.MobileAuthClient()
+            client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Table": [{**row(), "IsTwoFactor": flag}]}])
+            with self.assertRaisesRegex(auth.MobileAuthError, "verificare_2fa"):
+                await client._login(None, "user", "pass")
+
+    async def test_shape_does_not_expose_values(self):
+        client = auth.MobileAuthClient()
+        client._post = AsyncMock(side_effect=[{"key": "k", "tokenId": "t"}, {"Status": 12345, "Message": "PRIVATE", "Table1": [], "secret-key": "SECRET"}])
+        with self.assertRaisesRegex(auth.MobileAuthError, "fara_tabel"):
+            await client._login(None, "user", "pass")
+        self.assertEqual(client.response_summary, "Table: absent; Table1: lista; Table2: absent; Status: alt tip; Message: text; IsTwoFactor: absent")

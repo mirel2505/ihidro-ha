@@ -97,3 +97,13 @@ class DiagnosticTests(unittest.IsolatedAsyncioTestCase):
         spec.loader.exec_module(integration)
         self.assertTrue(await integration.async_setup(None, {}))
         self.assertFalse(await integration.async_setup_entry(None, object()))
+
+    async def test_schema_details(self):
+        async def reject(client, *args):
+            client.phase = "autentificare"
+            client.response_summary = "Table: absent; Message: text"
+            raise flow.MobileAuthError("fara_tabel")
+        with patch.object(flow.MobileAuthClient, "login", reject):
+            result = await flow.IHidroDiagnosticFlow().async_step_user(DATA)
+            self.assertEqual(result["reason"], "autentificare_fara_tabel_detalii")
+            self.assertEqual(result["description_placeholders"], {"schema": "Table: absent; Message: text"})

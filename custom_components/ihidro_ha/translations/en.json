@@ -42,7 +42,16 @@
       "autentificare_bootstrap": "Autentificare — Lipsesc câmpurile necesare inițializării sesiunii. [autentificare_bootstrap]",
       "autentificare_fara_tabel": "Autentificare — Răspunsul nu conține lista de contracte așteptată. Poate fi necesară verificare suplimentară. [autentificare_fara_tabel]",
       "autentificare_fara_contract": "Autentificare — Nu au fost identificate contracte în răspunsul primit. [autentificare_fara_contract]",
-      "autentificare_fara_sesiune": "Autentificare — Au fost găsite contracte, dar lipsesc câmpuri de sesiune. Nu dezactiva autentificarea în doi pași. [autentificare_fara_sesiune]"
+      "autentificare_fara_sesiune": "Autentificare — Au fost găsite contracte, dar lipsesc câmpuri de sesiune. Nu dezactiva autentificarea în doi pași. [autentificare_fara_sesiune]",
+      "initializare_tabel_invalid": "Inițializare — formatul câmpului Table nu este valid.",
+      "initializare_verificare_2fa": "Inițializare — indicatorul de autentificare în doi pași este activ sau necunoscut. Testul s-a oprit. Nu dezactiva protecția.",
+      "autentificare_tabel_invalid": "Autentificare — formatul câmpului Table nu este valid.",
+      "autentificare_verificare_2fa": "Autentificare — indicatorul de autentificare în doi pași este activ sau necunoscut. Testul s-a oprit. Nu dezactiva protecția.",
+      "autentificare_fara_tabel_detalii": "Autentificare — Răspunsul nu conține lista de contracte așteptată. Poate fi necesară verificare suplimentară. [autentificare_fara_tabel]\nStructura răspunsului (fără valori personale): {schema}",
+      "autentificare_tabel_invalid_detalii": "Autentificare — formatul câmpului Table nu este valid.\nStructura răspunsului (fără valori personale): {schema}",
+      "autentificare_fara_contract_detalii": "Autentificare — Nu au fost identificate contracte în răspunsul primit. [autentificare_fara_contract]\nStructura răspunsului (fără valori personale): {schema}",
+      "autentificare_fara_sesiune_detalii": "Autentificare — Au fost găsite contracte, dar lipsesc câmpuri de sesiune. Nu dezactiva autentificarea în doi pași. [autentificare_fara_sesiune]\nStructura răspunsului (fără valori personale): {schema}",
+      "autentificare_verificare_2fa_detalii": "Autentificare — indicatorul de autentificare în doi pași este activ sau necunoscut. Testul s-a oprit. Nu dezactiva protecția.\nStructura răspunsului (fără valori personale): {schema}"
     }
   }
 }
