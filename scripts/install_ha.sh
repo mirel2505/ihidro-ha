@@ -16,7 +16,7 @@ stage=$(mktemp -d "$config/custom_components/.ihidro_ha.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
 mkdir "$stage/translations"
-for file in __init__.py config_flow.py mobile_auth.py manifest.json strings.json translations/en.json translations/ro.json; do
+for file in __init__.py config_flow.py mobile_auth.py auth_response.py manifest.json strings.json translations/en.json translations/ro.json; do
   cp "$src/$file" "$stage/$file"
 done
 cp "$root/LICENSE" "$root/LICENSE.upstream" "$stage/"

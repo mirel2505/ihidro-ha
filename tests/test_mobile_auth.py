@@ -1,13 +1,14 @@
-import importlib.util
+import importlib
 import sys
 from pathlib import Path
 import unittest
 from unittest.mock import AsyncMock, MagicMock
 
-spec = importlib.util.spec_from_file_location("mobile_auth", Path(__file__).resolve().parents[1] / "custom_components/ihidro_ha/mobile_auth.py")
-auth = importlib.util.module_from_spec(spec)
-sys.modules[spec.name] = auth
-spec.loader.exec_module(auth)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+try:
+    auth = importlib.import_module("custom_components.ihidro_ha.mobile_auth")
+finally:
+    sys.path.pop(0)
 
 
 def row(account="42", token="SECRET"):
@@ -117,4 +118,5 @@ class AuthTests(unittest.IsolatedAsyncioTestCase):
         session.post.return_value.__aenter__.return_value = response
         client = auth.MobileAuthClient()
         self.assertEqual(await client._post(session, "/API/UserLogin/GetId", {}), {})
-        self.assertEqual(client.envelope_summary, "Stare rezultat: 1; Message: text")
+        self.assertIn("Stare rezultat: 1; Message: text", client.envelope_summary)
+        self.assertNotIn("PRIVATE", client.envelope_summary)

@@ -38,7 +38,7 @@ class IHidroDiagnosticFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 except MobileAuthError as exc:
                     phase = client.phase if client.phase in ("initializare", "autentificare") else "initializare"
                     code = exc.code if exc.code in ERROR_CODES else "format"
-                    if phase == "autentificare" and code in ("fara_tabel", "tabel_invalid", "fara_contract", "fara_sesiune", "verificare_2fa") and client.response_summary:
+                    if code in ("format", "fara_tabel", "tabel_invalid", "fara_contract", "fara_sesiune", "verificare_2fa") and client.response_summary and (phase == "autentificare" or code in ("format", "verificare_2fa")):
                         return self.async_abort(reason=f"{phase}_{code}_detalii", description_placeholders={"schema": client.response_summary})
                     return self.async_abort(reason=f"{phase}_{code}")
                 except Exception:

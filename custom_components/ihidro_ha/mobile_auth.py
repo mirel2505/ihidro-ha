@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 import aiohttp
 
+from .auth_response import content_kind, inspect_envelope
+
 BASE = "https://hidroelectrica-svc.smartcmobile.com"
 ERROR_CODES = frozenset({"http_401", "http_403", "http_429", "http_altele", "redirect", "conexiune", "timp", "format", "bootstrap", "fara_tabel", "fara_contract", "fara_sesiune", "tabel_invalid", "verificare_2fa"})
 
@@ -118,7 +120,7 @@ class MobileAuthClient:
             return await self._login(session, username.strip(), password)
 
     async def _post(self, session, path, payload, authorization=None):
-        headers = {"Accept": "application/json", "SourceType": "0", "User-Agent": "iHidro HA/0.1.4"}
+        headers = {"Accept": "application/json", "SourceType": "0", "User-Agent": "iHidro HA/0.1.5"}
         if authorization is not None:
             headers["Authorization"] = authorization
         try:
@@ -128,15 +130,24 @@ class MobileAuthClient:
                 if status != 200:
                     code = f"http_{status}" if status in (401, 403, 429) else "redirect" if 300 <= status < 400 else "http_altele"
                     raise MobileAuthError(code)
+                kind = content_kind(response.content_type)
+                self.response_summary = f"HTTP 200; tip declarat: {kind}"
                 try:
                     body = await response.json()
-                except (ValueError, aiohttp.ContentTypeError):
+                except aiohttp.ContentTypeError:
+                    self.response_summary += "; tip de conținut neacceptat pentru JSON"
                     raise MobileAuthError("format") from None
-                if isinstance(body, Mapping) and isinstance(body.get("result"), Mapping):
-                    result = body["result"]
-                    self.envelope_summary = (f"Stare rezultat: {_status_hint(result)}; "
-                                             f"Message: {_shape(result, 'Message')}")
-                return _data(body)
+                except (ValueError, RecursionError):
+                    self.response_summary += "; decodificare JSON eșuată"
+                    raise MobileAuthError("format") from None
+                data, summary, factor = inspect_envelope(body)
+                self.response_summary += "; " + summary
+                if factor:
+                    raise MobileAuthError("verificare_2fa")
+                if data is None:
+                    raise MobileAuthError("format")
+                self.envelope_summary = summary
+                return data
         except TimeoutError:
             raise MobileAuthError("timp") from None
         except aiohttp.ClientError:

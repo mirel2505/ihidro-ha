@@ -51,7 +51,10 @@
       "autentificare_tabel_invalid_detalii": "Autentificare — formatul câmpului Table nu este valid.\nStructura răspunsului (fără valori personale): {schema}",
       "autentificare_fara_contract_detalii": "Autentificare — Nu au fost identificate contracte în răspunsul primit. [autentificare_fara_contract]\nStructura răspunsului (fără valori personale): {schema}",
       "autentificare_fara_sesiune_detalii": "Autentificare — Au fost găsite contracte, dar lipsesc câmpuri de sesiune. Nu dezactiva autentificarea în doi pași. [autentificare_fara_sesiune]\nStructura răspunsului (fără valori personale): {schema}",
-      "autentificare_verificare_2fa_detalii": "Autentificare — indicatorul de autentificare în doi pași este activ sau necunoscut. Testul s-a oprit. Nu dezactiva protecția.\nStructura răspunsului (fără valori personale): {schema}"
+      "autentificare_verificare_2fa_detalii": "Autentificare — indicatorul de autentificare în doi pași este activ sau necunoscut. Testul s-a oprit. Nu dezactiva protecția.\nDiagnostic fără date de cont: {schema}",
+      "initializare_format_detalii": "Inițializare — răspunsul HTTP nu are structura așteptată. [ initializare_format ]\nDiagnostic fără date de cont: {schema}",
+      "initializare_verificare_2fa_detalii": "Inițializare — indicatorul de autentificare în doi pași este activ sau necunoscut. Testul s-a oprit. Nu dezactiva protecția.\nDiagnostic fără date de cont: {schema}",
+      "autentificare_format_detalii": "Autentificare — răspunsul HTTP nu are structura așteptată. [ autentificare_format ]\nDiagnostic fără date de cont: {schema}"
     }
   }
 }
